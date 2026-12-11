@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 import vm from 'node:vm';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const games=['lonecraft','perfect-split','time-blind','wallbound','tic-tac-toe','space-sabotage','deal-or-no-deal','rogue-quest','tide-and-tranquility','blockforge','streetblend'];
+const games=['lonecraft','perfect-split','time-blind','wallbound','tic-tac-toe','space-sabotage','deal-or-no-deal','rogue-quest','tide-and-tranquility','blockforge','streetblend','lattice','wallbound-remote'];
 const launcher=await readFile(join(root,'index.html'),'utf8');
 for(const game of games){
   assert.match(launcher,new RegExp(`href="\\./games/${game}/"`));
