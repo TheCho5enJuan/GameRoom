@@ -8,7 +8,7 @@ function applyFilters(){
   const query=search.value.trim().toLowerCase();
   let visible=0;
   cards.forEach(card=>{
-    const matchesFilter=current==='all'||card.dataset.filter===current;
+    const matchesFilter=current==='all'||(current==='online'?card.dataset.online==='true':card.dataset.filter===current);
     const matchesText=!query||card.dataset.name.includes(query)||card.textContent.toLowerCase().includes(query);
     const show=matchesFilter&&matchesText;
     card.classList.toggle('hide',!show);
