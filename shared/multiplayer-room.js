@@ -8,7 +8,7 @@
 
   function cleanGameKey(v){return String(v||'game').toLowerCase().replace(/[^a-z0-9-]/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'')||'game';}
   function cleanCode(v){return String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);}
-  function generateCode(){let out='';for(let i=0;i<6;i++)out+=ALPHABET[Math.floor(Math.random()*ALPHABET.length)];return out;}
+  function generateCode(){let out='';const nums=new Uint8Array(6);if(globalThis.crypto?.getRandomValues)globalThis.crypto.getRandomValues(nums);else for(let i=0;i<6;i++)nums[i]=Math.floor(Math.random()*256);for(let i=0;i<6;i++)out+=ALPHABET[nums[i]%ALPHABET.length];return out;}
   function randomId(){if(globalThis.crypto?.randomUUID)return globalThis.crypto.randomUUID();return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);}
   function peerId(gameKey,code){return 'gameroom-'+cleanGameKey(gameKey)+'-'+cleanCode(code).toLowerCase();}
   function retryable(error){return ['network','server-error','socket-error','socket-closed','peer-unavailable'].includes(error?.type);}
@@ -71,16 +71,32 @@
     const session=makeSession(opts,'host',code);
     const usedSeats=new Set([0]);
     const seatByPlayerId=new Map();
+    const playerIdBySeat=new Map();
+    // Keep disconnected seats assigned to their original player. Reclaiming a
+    // seat must never let a different device take over an active match.
+    session.releaseSeat=(seat)=>{
+      seat=Number(seat);
+      if(!Number.isInteger(seat)||seat<1||seat>=session.maxPlayers)return false;
+      const playerId=playerIdBySeat.get(seat);
+      if(playerId)seatByPlayerId.delete(playerId);
+      playerIdBySeat.delete(seat);
+      usedSeats.delete(seat);
+      const conn=session.connections.get(seat);
+      session.connections.delete(seat);
+      try{conn?.close();}catch(_){}
+      return true;
+    };
 
     function bindIncoming(conn){
       let assignedSeat=null;
       conn.on('data',message=>{
+        if(session.closed)return;
         if(message?.type==='gameroom:hello'){
           if(assignedSeat===null){
             const playerId=String(message.playerId||'').slice(0,80);
             const remembered=playerId?seatByPlayerId.get(playerId):null;
             let reconnected=false;
-            if(remembered){
+            if(remembered && playerIdBySeat.get(remembered)===playerId){
               assignedSeat=remembered;
               reconnected=true;
               const previous=session.connections.get(remembered);
@@ -89,7 +105,7 @@
               for(let i=1;i<session.maxPlayers;i++){if(!usedSeats.has(i)){assignedSeat=i;break;}}
             }
             if(assignedSeat===null){conn.send({type:'gameroom:full'});setTimeout(()=>conn.close(),50);return;}
-            if(playerId) seatByPlayerId.set(playerId,assignedSeat);
+            if(playerId){seatByPlayerId.set(playerId,assignedSeat);playerIdBySeat.set(assignedSeat,playerId);}
             usedSeats.add(assignedSeat);
             session.connections.set(assignedSeat,conn);
             conn.send({type:'gameroom:welcome',seat:assignedSeat,code,maxPlayers:session.maxPlayers,playerId,reconnected});
@@ -104,12 +120,12 @@
           }
           return;
         }
-        if(assignedSeat!==null) opts.onMessage?.(message,{seat:assignedSeat,connection:conn});
+        if(assignedSeat!==null && session.connections.get(assignedSeat)===conn) opts.onMessage?.(message,{seat:assignedSeat,connection:conn});
       });
       conn.on('close',()=>{
         if(assignedSeat!==null&&session.connections.get(assignedSeat)===conn){
           session.connections.delete(assignedSeat);
-          usedSeats.delete(assignedSeat);
+          // Seat reservation remains until the host explicitly releases it.
           opts.onPlayerLeave?.({seat:assignedSeat});
           opts.onStatus?.({state:'waiting',role:'host',code,seat:0});
         }
@@ -152,11 +168,14 @@
     if(code.length!==6) throw new Error('Room codes are six characters.');
     const session=makeSession(opts,'guest',code);
     let suppressedCloseConnection=null;
+    let currentAttempt=0;
 
     function start(attempt=0){
+      currentAttempt=attempt;
       if(session.closed) return;
       try{session.connection?.close();}catch(_){}
       session.connection=null;
+      session.seat=null;
       destroyPeer(session.peer);
       opts.onStatus?.({state:attempt?'retrying':'connecting',role:'guest',code,attempt,maxRetries:MAX_RETRIES});
 
@@ -166,6 +185,14 @@
       peer.on('open',()=>{
         const conn=peer.connect(peerId(session.gameKey,code),{reliable:true});
         session.connection=conn;
+        // PeerJS may successfully connect to signaling while a WebRTC data
+        // channel hangs forever. Time out the handshake and retry instead.
+        const handshakeTimeout=setTimeout(()=>{
+          if(session.closed || session.connection!==conn || session.seat!==null)return;
+          try{conn.close();}catch(_){}
+          scheduleRetry(session,opts,currentAttempt,start,{type:'timeout',message:'Room connection timed out.'});
+        },15000);
+        const clearHandshake=()=>clearTimeout(handshakeTimeout);
 
         conn.on('open',()=>conn.send({
           type:'gameroom:hello',
@@ -175,31 +202,41 @@
         conn.on('data',message=>{
           if(message?.type==='gameroom:welcome'){
             session.seat=Number(message.seat);
+            clearHandshake();
             session.retryPending=false;
             opts.onStatus?.({state:'connected',role:'guest',code,seat:session.seat,reconnected:!!message.reconnected});
             opts.onWelcome?.(message);
             return;
           }
           if(message?.type==='gameroom:full'){
+            clearHandshake();
             opts.onStatus?.({state:'full',role:'guest',code});
+            session.close();
             return;
           }
           opts.onMessage?.(message,{seat:session.seat,connection:conn});
         });
         conn.on('close',()=>{
-          if(session.closed) return;
+          clearHandshake();
+          if(session.closed || session.connection!==conn)return;
           if(conn===suppressedCloseConnection){suppressedCloseConnection=null;return;}
           opts.onStatus?.({state:'disconnected',role:'guest',code,seat:session.seat});
-          if(opts.autoReconnect) scheduleRetry(session,opts,0,start,{type:'network',message:'Game connection closed.'});
+          if(opts.autoReconnect) scheduleRetry(session,opts,currentAttempt,start,{type:'network',message:'Game connection closed.'});
         });
-        conn.on('error',error=>opts.onError?.(error));
+        conn.on('error',error=>{
+          clearHandshake();
+          if(session.closed || session.connection!==conn)return;
+          if(!session.seat && scheduleRetry(session,opts,currentAttempt,start,error))return;
+          opts.onError?.(error);
+        });
       });
 
       peer.on('disconnected',()=>{
-        if(session.closed || session.connection?.open) return;
+        if(session.closed || session.peer!==peer || session.connection?.open) return;
         scheduleRetry(session,opts,attempt,start,{type:'network',message:'Signaling server disconnected.'});
       });
       peer.on('error',error=>{
+        if(session.closed || session.peer!==peer)return;
         if(retryable(error) && !session.connection?.open && scheduleRetry(session,opts,attempt,start,error)) return;
         opts.onError?.(error);
       });
