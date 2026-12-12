@@ -15,7 +15,7 @@
       {name:String(players?.[0]?.name||'Player 1').slice(0,24)},
       {name:String(players?.[1]?.name||'Player 2').slice(0,24)}
     ],boards:Array.from({length:9},()=>Array(9).fill(0)),owners:Array(9).fill(0),
-    forced:null,turn:1,winner:0,winLine:null,revision:0,history:[]};
+    forced:null,turn:1,winner:0,winLine:null,revision:0,history:[],scores:{1:0,2:0,draws:0}};
   }
   function isLegal(g,board,cell,player=g?.turn){
     return !!g&&g.phase==='playing'&&g.winner===0&&
@@ -38,15 +38,22 @@
     else if(next.boards[board].every(Boolean))next.owners[board]=-1;
     const big=winLine(next.owners);
     if(big){
-      next.winner=big.winner;next.winLine=big.line;next.phase='finished';
+      next.winner=big.winner;next.winLine=big.line;next.phase='finished';next.scores={...g.scores,[big.winner]:(g.scores[big.winner]||0)+1};
       next.forced=null;
     }else if(next.owners.every(x=>x!==0)){
-      next.winner=-1;next.phase='finished';next.forced=null;
+      next.winner=-1;next.phase='finished';next.forced=null;next.scores={...g.scores,draws:(g.scores.draws||0)+1};
     }else{
       next.forced=next.owners[cell]===0?cell:null;
       next.turn=player===1?2:1;
     }
     next.history.push({player,board,cell,claimed:small?board:null,forced:next.forced});
+    return next;
+  }
+  function rematch(g){
+    if(!g||g.phase!=='finished')return null;
+    const next=initial(g.players);
+    next.revision=g.revision+1;
+    next.scores={...g.scores};
     return next;
   }
   function isSnapshot(data){
@@ -58,7 +65,8 @@
       Number.isSafeInteger(data.revision)&&data.revision>=0&&
       [1,2].includes(data.turn)&&
       (data.forced===null||isIndex(data.forced))&&
-      [-1,0,1,2].includes(data.winner)&&Array.isArray(data.history)&&data.history.length<=81;
+      [-1,0,1,2].includes(data.winner)&&Array.isArray(data.history)&&data.history.length<=81&&
+      data.scores&&[data.scores[1],data.scores[2],data.scores.draws].every(v=>Number.isSafeInteger(v)&&v>=0);
   }
-  root.UltimateTicTacToeRules=Object.freeze({WIN_LINES,winLine,initial,isLegal,moves,play,isSnapshot});
+  root.UltimateTicTacToeRules=Object.freeze({WIN_LINES,winLine,initial,isLegal,moves,play,rematch,isSnapshot});
 })(typeof window!=='undefined'?window:globalThis);
