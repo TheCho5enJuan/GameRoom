@@ -17,7 +17,7 @@ function accept(g){if(!R.isSnapshot(g)||S.game&&g.revision<S.game.revision)retur
 function share(){let u=new URL(location.href);u.searchParams.set('room',S.code);navigator.clipboard?.writeText(u.href).then(()=>toast('Invite link copied')).catch(()=>toast('Share room '+S.code))}
 function sync(){if(S.role==='host')S.room?.broadcast({type:'ultimate:state',game:S.game})}
 function create(){if(!NET||!window.Peer)return toast('Multiplayer service unavailable');closeRoom();S.role='host';S.code=NET.generateCode();S.screen='lobby';S.game=R.initial([{name:cleanName()},{name:'Waiting for player'}],'lobby');render();try{S.room=NET.host({gameKey:'ultimate-tic-tac-toe',code:S.code,maxPlayers:2,playerId:me,name:S.name,
-onStatus:x=>{if(x.state==='waiting'||x.state==='connected')S.connected=true;setNotice(x.state==='retrying'?'Reconnecting…':x.state==='waiting'?'Room ready. Share your code.':x.state);render()},
+onStatus:x=>{S.connected=x.state==='connected';setNotice(x.state==='retrying'?'Reconnecting…':x.state==='waiting'?'Room ready. Waiting for your friend.':x.state);render()},
 onPlayerJoin:x=>{S.connected=true;S.game.players[1]={name:x.name||'Player 2'};S.game.revision++;sync();render()},
 onPlayerLeave:()=>{S.connected=false;setNotice('Opponent disconnected. Their seat is reserved.');render()},
 onMessage:(m,x)=>{if(x.seat!==1)return;if(m?.type==='ultimate:sync'){sync();return}if(m?.type==='ultimate:move'){let n=m.revision===S.game?.revision?R.play(S.game,m.board,m.cell,2):null;if(n){accept(n);sync()}else{S.room?.sendTo(1,{type:'ultimate:reject'});sync()}}if(m?.type==='ultimate:rematch'&&S.game?.phase==='finished'){let g=R.rematch(S.game);accept(g);sync()}},
