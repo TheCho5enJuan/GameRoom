@@ -9,6 +9,7 @@ A static, mobile-friendly GitHub Pages arcade with **15 playable game entries**.
 | Lattice | 2–4 | PeerJS/WebRTC | Room host validates moves |
 | Streetblend | 2 (classic remote) | PeerJS/WebRTC | Room host validates rounds, scoring, timers |
 | Wallbound Remote | 2 | PeerJS/WebRTC | Room host validates moves, clock, undo |
+| Ultimate Tic-Tac-Toe | 2 | PeerJS/WebRTC | Host validates nested-board moves, forced targets, rematches |
 | Multiplayer demo (unlisted) | 2 | Legacy PeerJS demo | Host owns score |
 
 Other listed games are single-player or local/pass-and-play. **Local multiplayer is not the same as remote multiplayer.** No existing game was silently converted into a remote mode.
@@ -30,6 +31,18 @@ Games must validate every submitted move on the host. They must reconcile guests
 5. Validate seat, phase, action legality, and state version on the host. Snapshot resync must be idempotent.
 6. Include the game in the arcade catalog and the validation suite.
 
+## Ultimate 3×3 Tic-Tac-Toe
+
+The existing `games/tic-tac-toe/` setup now offers an **Ultimate 3×3** style alongside Standard, Infinite and Chaos. It launches `games/tic-tac-toe/ultimate.html` and supports pass-and-play or a private two-phone room.
+
+- Nine 3×3 mini-boards (81 cells); a played cell forces the next mini-board with the same position.
+- Completing a 3-in-a-row claims that mini-board; a full unwon board is a draw.
+- If the forced board is complete, the next player can choose any unfinished board.
+- The match ends on three claimed mini-boards in a row or when all mini-boards are complete.
+- Match scores, rematch, move history, active-board highlighting, and host-authoritative moves are included.
+
+Run `node tests/ultimate-tic-tac-toe.mjs` to test the nested board engine. A private two-phone connection still requires field testing under real cellular/Wi-Fi conditions.
+
 ## Games
 
 Pig, Prizebound, Lonecraft, Perfect Split, Time Blind, Streetblend, Wallbound, **Wallbound Remote**, Ultimate Tic Tac Toe, Space Sabotage, Deal or No Deal, Rogue Quest, Tide & Tranquility, Blockforge: Deep Mine, and **Lattice**.
@@ -41,6 +54,7 @@ Run locally with Node.js 22+:
 ```sh
 node tests/validate.mjs
 node tests/multiplayer.mjs
+node tests/ultimate-tic-tac-toe.mjs
 node tests/smoke.mjs
 node tests/lonecraft-renderer.mjs
 ```
