@@ -343,10 +343,11 @@
                                         ))}
                                     </div>
                                     <p className="text-sm font-bold opacity-80 mt-2">Game Mode</p>
-                                    <div className="flex gap-2">
+                                    <div className="flex flex-wrap gap-2">
                                         {['standard', 'infinite', 'chaos'].map(m => (
                                             <button key={m} onClick={() => setMode(m)} className={`flex-1 py-2 rounded-lg font-bold text-xs transition-all ${mode === m ? activeTheme.activeBtn : activeTheme.btn}`}>{m.toUpperCase()}</button>
                                         ))}
+                                        <a href="./ultimate.html" className={`flex-1 py-2 rounded-lg font-bold text-xs text-center transition-all ${activeTheme.btn}`} title="Nine mini-boards with forced moves">ULTIMATE 3×3 ↗</a>
                                     </div>
                                 </div>
 
