@@ -1,6 +1,6 @@
 # GameRoom
 
-A static, mobile-friendly GitHub Pages arcade with **15 playable game entries**. Each game is independently maintained in `games/<slug>/`.
+A static, mobile-friendly GitHub Pages arcade with **16 playable game entries**. Each game is independently maintained in `games/<slug>/`.
 
 ## Remote multiplayer
 
@@ -64,3 +64,7 @@ The `Validate GameRoom` GitHub Actions workflow runs these checks on pushes and 
 ## Reference architecture
 
 The NES arcade at https://mgechev.github.io/nes/#/ provides useful examples of easy room joining, mobile navigation and session UX. GameRoom implements original browser games, not a NES emulator; fast-action rollback/netcode should not be applied to turn-based games without need.
+
+## Build & Bid
+
+Two-player creative auction with shared screen, pass-and-play and private PeerJS rooms. Twenty themes each provide 60 base concepts with ten visual variants (600 combinations per theme). The first 60 lots have distinct base concepts; larger auctions may contain multiple variants of the same base. Budgets and lot counts are configurable. The combined image prompt uses a conservative 1,900-character URL limit; longer prompts use copy/paste. Run `node tests/build-and-bid.mjs`. Live device connections and ChatGPT query handling require field testing.
