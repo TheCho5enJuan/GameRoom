@@ -52,15 +52,17 @@ function makeQuestionSet(){
 }
 function beginGame(){
  gameRoundLevel=adaptiveLevel();game={scored:false,roundRecorded:false,questions:makeQuestionSet(),at:0,first:0,wrong:false,done:false,selected:[],heard:false};
+ if(dailySession)game.questions=game.questions.slice(0,5);
  if(!game.questions.length){$('gamePanel').textContent='No questions available';return}
  renderGame()
 }
 function gameButton(label,fn,cls=''){const b=node('button',label,cls);b.type='button';b.onclick=fn;return b}
 function clearGameSpeech(){if('speechSynthesis' in window)speechSynthesis.cancel()}
+function preferredVoice(lang){const voices=speechSynthesis.getVoices();return voices.find(v=>v.lang.toLowerCase()===lang.toLowerCase()&&v.localService)||voices.find(v=>v.lang.toLowerCase().startsWith(lang.slice(0,2))&&v.localService)||voices.find(v=>v.lang.toLowerCase()===lang.toLowerCase())||voices.find(v=>v.lang.toLowerCase().startsWith(lang.slice(0,2)))}
 function sayGame(word){
  if(!('speechSynthesis' in window)){$('gameFeedback').textContent=tr('audioFail');return false}
  try{clearGameSpeech();const u=new SpeechSynthesisUtterance(word);u.lang=cfg.language==='es'?'es-US':'en-US';u.rate=.75;
- const speechGame=game,speechAt=game.at;const voices=speechSynthesis.getVoices();const voice=voices.find(v=>v.lang.toLowerCase()===u.lang.toLowerCase())||voices.find(v=>v.lang.toLowerCase().startsWith(u.lang.slice(0,2)));
+ const speechGame=game,speechAt=game.at;const voices=speechSynthesis.getVoices();const voice=preferredVoice(u.lang);
  if(voice)u.voice=voice;else if(voices.length){$('gameFeedback').textContent=tr('audioFail');return false}
  u.onstart=()=>{if(mode==='listen'&&game===speechGame&&game.at===speechAt&&!game.done){game.heard=true;for(const b of $('gameChoices').querySelectorAll('button'))b.disabled=false;$('gameFeedback').textContent=''}};
  u.onerror=e=>{if(mode==='listen'&&game===speechGame&&game.at===speechAt&&$('gameFeedback')&&e.error!=='canceled'&&e.error!=='interrupted'){$('gameFeedback').textContent=tr('audioFail')}};
@@ -68,7 +70,7 @@ function sayGame(word){
 }
 function renderGame(){
  const panel=$('gamePanel');panel.replaceChildren();const q=game.questions[game.at];$('bar').style.width=(game.at/game.questions.length*100)+'%';
- if(!q){$('bar').style.width='100%';panel.append(node('div',cfg.theme==='adventure'?'🚀 🏆':'🌈 🏆','gameHero'),node('h2',tr('done')),node('p',game.first+' / '+game.questions.length+' · '+tr('score'),'gameCounter'),gameButton(tr('again'),beginGame,'gamePrimary'),gameButton(tr('home'),()=>{mode='home';start()},'gameSecondary'));return}
+ if(!q){$('bar').style.width='100%';panel.append(node('div',cfg.theme==='adventure'?'🚀 🏆':'🌈 🏆','gameHero'),node('h2',tr('done')),node('p',game.first+' / '+game.questions.length+' · '+tr('score'),'gameCounter'), );if(!dailyCompletionActions(panel))panel.append(gameButton(tr('again'),beginGame,'gamePrimary'),gameButton(tr('home'),()=>{mode='home';start()},'gameSecondary'));return}
  panel.append(node('div',tr('question')+' '+(game.at+1)+' / '+game.questions.length+' · '+levelName(gameRoundLevel),'gameCounter'));
  const instructions={builder:'build',missing:'missing',match:'match',soundmatch:'sound',syllables:'syllables',math:'math',listen:'listen'};
  panel.append(node('h2',tr(instructions[mode]),'gamePrompt'));

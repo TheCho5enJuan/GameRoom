@@ -22,3 +22,147 @@ body.cursive .gameWord{font-size:clamp(44px,11vw,84px);font-weight:700}body.curs
 @media(max-height:650px){#mascot{font-size:38px}#gamePanel{gap:6px;padding:12px}.gameHero{font-size:56px}.gameChoice{min-height:49px}.gameChoice.imageChoice{min-height:68px}.gameWord{font-size:36px}#nav button,#gameNav button{min-height:72px}#nav button span,#gameNav button span{font-size:26px}}
 @media(max-width:360px){#gamePanel{padding:10px}.gameChoice.tile{min-width:36px;padding:6px}.gameChoice{padding:6px}.gameSlot{min-width:19px;padding:3px}}
 #activeLearner{background:#fffafdcf;border:2px solid white;border-radius:999px;padding:6px 13px;display:inline-flex;align-items:center;gap:7px;box-shadow:0 4px 12px #9870ba16;max-width:90%;font-weight:750;font-size:16px}#activeLearner .learnerAvatar{font-size:24px}.learnerName{max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.learnerChevron{opacity:.7}.pHeader{display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:-1px;background:inherit;z-index:1;padding:5px 0 10px}.pHeader h2,.pProgressHeader h2{font-size:21px;margin:0}.pHeader button{font-size:15px;background:#a47bd5;color:white;border-radius:14px;padding:9px 16px}#profilesDialog{width:min(94vw,650px);max-height:90dvh;overflow:auto;font-family:ui-rounded,system-ui,sans-serif;padding:18px;border-radius:24px;background:#fff9fd;color:#7854a4}body.adventure #profilesDialog{background:#f6fcff;color:#286b86}body.adventure #activeLearner{background:#f8fdff;color:#286b86}body.adventure .pHeader button{background:#347f9c}.profileChooser{display:flex;gap:7px;flex-wrap:wrap;margin:7px 0 12px}.profileChoice,.pAction,.focusChip,#newProfileCreate{padding:9px 12px;border-radius:13px;font-weight:650;font-size:14px;background:#efe5fa;color:inherit}.profileChoice[aria-pressed=true]{background:#a47bd5;color:white}.profileEditor,#newProfileForm{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}.profileEditor input,#newProfileName{width:100%;min-width:100px;flex:1;padding:9px;border:1px solid #d4bde8;border-radius:12px;color:inherit;background:white}.profileEditor select,#newProfileAvatar{width:auto;max-width:75px}.pAction.dangerAction{color:#9b4560;background:#f8eaf0}.profileTools{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.pHint{font-size:12px;line-height:1.45;margin:8px 0;opacity:.85}#profileWarning,#profileNotice{font-size:13px;color:#ab456a}#profileWarning:empty,#profileNotice:empty{display:none}.pProgressHeader{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:17px 0 10px}.pProgressHeader select{width:auto;max-width:48%;font-size:13px;padding:8px}.pMetrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pMetric{background:#fff;border:1px solid #eedff3;border-radius:16px;display:flex;flex-direction:column;gap:3px;padding:12px;min-height:70px}.pMetricValue{font-size:clamp(22px,6vw,34px);font-weight:800;font-variant-numeric:tabular-nums;color:#a65d99}.pMetricLabel{font-size:12px;font-weight:650}.pLangHeading,#focusHeading{font-size:16px;margin:18px 0 8px}.pActivity{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #eadfed;padding:9px 0}.pActivityLabel{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:14px}.pActivityLabel small{font-size:11px;opacity:.83}.pActivityValue{font-size:14px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}.focusList{display:flex;gap:6px;flex-wrap:wrap}.focusChip{background:#eee5fa;font-size:12px}.gameLevelPill{font-size:12px;display:inline-block;padding:4px 9px;background:#eee5fa;border-radius:10px}.adaptiveNote{font-size:12px;line-height:1.4;display:block;opacity:.8}.pAction:focus-visible,.profileChoice:focus-visible,#activeLearner:focus-visible,.focusChip:focus-visible{outline:3px solid #a47bd5;outline-offset:2px}body.adventure .pMetricValue{color:#286b86}body.adventure .profileChoice[aria-pressed=true]{background:#347f9c}body.adventure .pAction,body.adventure .focusChip,body.adventure .gameLevelPill{background:#e1f2fa}
+
+/* Phase 4 — artwork-led, responsive worlds. All fonts and artwork bundled for offline use. */
+@font-face{font-family:Nunito;src:url('./assets/nunito-regular.woff') format('woff');font-weight:400 600;font-display:swap}
+@font-face{font-family:Nunito;src:url('./assets/nunito-bold.woff') format('woff');font-weight:650 900;font-display:swap}
+@font-face{font-family:'Dancing Script';src:url('./assets/dancing-script.ttf') format('truetype');font-weight:400 700;font-display:swap}
+:root{--ink:#493063;--muted:#725f82;--accent:#8051af;--accent-dark:#654095;--surface:#fffaff;--border:#eadbed;--tint:#f3e7f9;--paper:#faf0fb;--shadow:0 8px 24px #6e46851a;--world-art:url('./assets/magic.webp');--hero-bg:#fff7f7;--round:24px}
+body.adventure{--ink:#214e4c;--muted:#55746b;--accent:#237b72;--accent-dark:#17645d;--surface:#fffdf2;--border:#d8e5d1;--tint:#e9f3df;--paper:#ecf6ee;--shadow:0 8px 24px #275c4b19;--world-art:url('./assets/adventure.webp');--hero-bg:#f0f7e4;--round:19px}
+body,body.adventure{font-family:Nunito,ui-rounded,system-ui,sans-serif;color:var(--ink);background:var(--paper);background-image:radial-gradient(ellipse at 6% 0%,#fff8 0%,transparent 50%),radial-gradient(ellipse at 100% 40%,var(--tint),transparent 65%);min-height:100vh;min-height:100dvh}
+body.cursive{font-family:'Dancing Script',cursive}body.cursive button,body.cursive input,body.cursive select{font-family:inherit}
+button{transition:background-color .15s,box-shadow .15s,transform .15s}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+button:not(:disabled):active{transform:translateY(1px)}
+button:disabled{cursor:default}
+#topbar{height:auto;min-height:66px;width:min(100%,1030px);display:flex;align-items:center;justify-content:space-between;gap:9px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));position:relative}
+#brand{display:flex;align-items:center;gap:8px;font-weight:850;font-size:21px;line-height:1.1;min-width:0;white-space:nowrap;text-overflow:ellipsis}
+#brandIcon{display:grid;place-items:center;width:38px;height:38px;border-radius:13px;color:white;background:var(--accent);font-size:25px;flex:none;box-shadow:0 3px 0 var(--accent-dark)}
+body.adventure #brandIcon{border-radius:9px}
+.topActions{display:flex;align-items:center;gap:8px;min-width:0}
+#activeLearner,body.adventure #activeLearner{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:5px 10px;max-width:180px;min-height:44px;background:var(--surface);color:var(--ink);border:1px solid var(--border);box-shadow:none;font-size:15px}
+#activeLearner .learnerAvatar{font-size:24px;flex:none}.learnerName{min-width:0;max-width:132px}
+#gear,#homeBtn{position:static;opacity:1;color:var(--muted);font-size:24px;line-height:1;width:44px;height:44px;flex:none;background:#ffffff9c;border-radius:15px;padding:0;border:1px solid var(--border);display:grid;place-items:center;z-index:auto}
+#homeBtn{font-size:30px}
+body.learning #brand{flex:1}body.learning #brandIcon{display:none}
+main{width:100%;min-height:calc(100dvh - 70px);padding:10px max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));justify-content:flex-start;gap:14px}
+body.learning main{justify-content:center}
+#homePanel{width:min(100%,998px);text-align:left}
+.worldHero{position:relative;display:grid;grid-template-columns:1.15fr 1fr;min-height:270px;border-radius:32px;overflow:hidden;background:var(--hero-bg);border:1px solid var(--border);box-shadow:var(--shadow)}
+.worldArt{background-image:var(--world-art);background-size:cover;background-position:50% 57%;min-height:270px}
+.worldWelcome{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:24px clamp(20px,4vw,42px);gap:8px}
+#mascot{display:grid;place-items:center;font-size:35px;width:58px;height:58px;background:white;border-radius:22px;box-shadow:0 4px 12px #683f8012;margin-bottom:3px}
+#homePanel h1{font-size:clamp(29px,5vw,49px);letter-spacing:-.045em;line-height:1.03;margin:0;font-weight:850;color:var(--ink)}
+#worldGreeting{font-size:18px;color:var(--muted);font-weight:700;margin:0;max-width:100%;overflow-wrap:anywhere}
+#themeToggle{margin-top:12px;min-height:44px;padding:9px 13px;border:1px solid var(--border);border-radius:15px;background:white;color:var(--accent-dark);font-weight:750;font-size:14px}
+body.adventure .worldHero{border-radius:23px;border:2px solid #bed5c6;background:var(--hero-bg)}
+body.adventure #mascot{border-radius:14px;background:#f7e8ae}
+body.adventure .worldWelcome{background:linear-gradient(115deg,#eaf4de,#f9f1d3)}
+body.adventure #homePanel h1{letter-spacing:-.035em}
+.journeyRow{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:12px;margin-top:14px}
+.dailyLesson{padding:16px 18px;background:var(--surface);border:1px solid var(--border);border-radius:var(--round);box-shadow:var(--shadow);display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px}
+.dailyHead{display:flex;gap:10px;align-items:center;min-width:0;grid-column:1/-1}
+.dailySymbol{display:grid;place-items:center;background:var(--tint);border-radius:15px;width:44px;height:44px;font-size:24px;flex:none}
+.dailyHead h2{margin:0;font-weight:800;font-size:21px;line-height:1.15}.dailyHead p{margin:3px 0 0;font-size:13px;color:var(--muted)}
+.dailySteps{display:flex;align-items:stretch;flex-wrap:wrap;gap:5px;min-width:0}
+.dailyStep{display:flex;align-items:center;gap:5px;flex:1 1 90px;padding:7px 8px;background:var(--tint);border-radius:12px;min-height:42px;min-width:0;font-size:12px;font-weight:750;color:var(--ink);line-height:1.18;overflow-wrap:anywhere}
+.dailyStep .stepIcon{font-size:20px;flex:none;display:grid;place-items:center;width:25px}
+.dailyStep.finished{background:#e0f2e0;color:#286542}.dailyStep.finished .stepIcon{font-weight:900}
+.worldPrimary,.gamePrimary,body.adventure .gamePrimary{background:var(--accent-dark);color:white;min-height:46px;padding:10px 20px;border-radius:16px;font-size:16px;font-weight:800;box-shadow:0 3px 0 color-mix(in srgb,var(--accent-dark),black 18%)}
+.worldPrimary:disabled{background:#e2f1dd;color:#346d46;box-shadow:none}
+.rewardCard{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;text-align:center;background:linear-gradient(150deg,#fffaf0,var(--tint));border:1px solid var(--border);border-radius:var(--round);color:var(--ink);box-shadow:var(--shadow);font-size:15px;font-weight:800;min-width:0;min-height:132px;padding:10px}
+.rewardSymbol{font-size:37px;line-height:1.2}.rewardCard strong{font-size:14px;color:var(--accent-dark);font-variant-numeric:tabular-nums}
+body.adventure .rewardCard{background:linear-gradient(150deg,#fff4d9,#e3efdd)}
+#phaseSwitch{display:flex;margin:20px 0 0;padding:4px;gap:4px;width:100%;background:var(--tint);border:1px solid var(--border);border-radius:17px}
+#phaseSwitch button{flex:1;padding:11px 8px;min-height:44px;border-radius:13px;font-size:16px;line-height:1.1;color:var(--muted)}
+#phaseSwitch button[aria-pressed=true],body.adventure #phaseSwitch button[aria-pressed=true]{background:var(--accent-dark);box-shadow:0 3px 7px #0001;color:white}
+#nav,#gameNav{margin-top:10px;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#nav button,#gameNav button,body.adventure #nav button,body.adventure #gameNav button{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;text-align:left;gap:12px;min-height:75px;padding:12px 14px;font-size:17px;line-height:1.18;color:var(--ink);background:var(--surface);border:1px solid var(--border);border-radius:var(--round);box-shadow:var(--shadow);overflow-wrap:anywhere}
+#nav button span,#gameNav button span{display:grid;place-items:center;width:45px;height:45px;flex:none;background:var(--tint);border-radius:15px;font-size:26px;line-height:1}
+#nav button:nth-child(3n+2) span,#gameNav button:nth-child(3n+2) span{background:#fbe7c9}
+#nav button:nth-child(3n+3) span,#gameNav button:nth-child(3n+3) span{background:#dcf0ee}
+body.adventure #nav button span,body.adventure #gameNav button span{border-radius:10px}
+.installLink{display:block;margin:14px auto 0;min-height:44px;padding:8px 12px;background:transparent;color:var(--muted);font-size:14px;font-weight:700;text-decoration:underline}
+#gamePanel,body.adventure #gamePanel,.face,body.adventure .face,#tracePad,body.adventure #tracePad{background:var(--surface);border:2px solid white;box-shadow:var(--shadow);border-radius:var(--round)}
+#gamePanel{width:min(100%,580px);padding:clamp(14px,4vw,26px);gap:10px}
+.card,#tracePanel{width:min(100%,620px)}.card{height:min(55dvh,420px)}
+.face{color:var(--accent-dark);font-size:clamp(42px,12vw,115px)}
+.gameWord,body.adventure .gameWord{color:var(--accent-dark)}
+.gameChoice:not(.right):not(.wrong),body.adventure .gameChoice:not(.right):not(.wrong){background:var(--tint);border:1px solid var(--border);color:var(--ink);border-radius:15px}
+.gameChoice,.gameChoice.tile{min-height:52px;min-width:44px}
+.gameFeedback{line-height:1.2}.gameSlot{border-color:var(--accent);color:var(--ink)}
+.controls{justify-content:center;align-items:center;gap:12px}.controls button,#tracePanel .controls button{background:var(--surface);color:var(--accent-dark);border:1px solid var(--border);border-radius:17px;min-width:54px;min-height:54px;box-shadow:var(--shadow);padding:8px 16px}
+.progress{width:min(160px,50%);height:7px;background:var(--border)}.progress div,body.adventure .progress div{background:var(--accent);border-radius:999px;transition:width .2s}
+dialog,#profilesDialog,body.adventure dialog,body.adventure #profilesDialog{background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:24px;width:min(92%,600px);padding:20px;max-height:calc(100dvh - 32px);box-shadow:0 20px 80px #2d234b33;overscroll-behavior:contain}
+dialog::backdrop{background:#25223380;backdrop-filter:blur(3px)}
+dialog button,.pHeader button,body.adventure .pHeader button{min-height:44px;font-size:15px;padding:9px 14px;color:var(--accent-dark);background:var(--tint);border-radius:13px}
+.pHeader button,body.adventure .pHeader button{background:var(--accent-dark);color:white}
+dialog input,dialog select{min-height:44px;border-color:var(--border);font-size:16px}
+dialog input[type=checkbox]{min-height:18px;width:18px;vertical-align:middle;accent-color:var(--accent)}
+#settings form{display:flow-root}#settings h2{font-size:24px;margin-top:0}
+#settings label{font-weight:700;font-size:15px}#settings label select,#settings label input[type=number]{margin-top:5px}
+#settings button[value=save]{color:white;background:var(--accent-dark)}
+#profilesDialog{font-family:inherit}.pMetricValue,body.adventure .pMetricValue{color:var(--accent-dark)}.pMetric{border-color:var(--border)}
+.pAction,body.adventure .pAction,.focusChip,body.adventure .focusChip{background:var(--tint)}
+.profileChoice[aria-pressed=true],body.adventure .profileChoice[aria-pressed=true]{background:var(--accent-dark);color:white}
+#rewardsIntro,#installHelp{color:var(--muted);line-height:1.5}
+#stickerGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stickerTile{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;min-height:130px;padding:14px 8px;background:var(--tint);border-radius:18px;border:1px solid var(--border)}
+.stickerTile.earned{background:linear-gradient(150deg,#fff4cf,var(--surface));border-color:#eddaa8}.stickerIcon{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:#fff;font-size:34px;box-shadow:0 3px 8px #0001}
+.stickerTile.locked .stickerIcon{background:#fff8;color:var(--muted)}.stickerTile strong{font-size:16px}.stickerTile small{font-size:12px;color:var(--muted)}
+body.cursive #homePanel h1{font-size:clamp(38px,7vw,62px);letter-spacing:0}body.cursive #brand{font-size:25px}body.cursive #nav button,body.cursive #gameNav button{font-size:23px}body.cursive .dailyHead h2{font-size:26px}body.cursive .dailyStep,body.cursive .dailyHead p{font-size:17px}body.cursive .gamePrompt{font-size:clamp(26px,5vw,35px)}body.cursive .gameCounter{font-size:18px}
+body.cursive .worldPrimary,body.cursive .gamePrimary,body.cursive .gameSecondary,body.cursive #themeToggle{font-size:20px}
+@media(max-width:650px){
+ #topbar{min-height:60px;padding-top:calc(8px + env(safe-area-inset-top));gap:7px}
+ #brand{font-size:18px;gap:6px}#brandIcon{width:32px;height:32px;font-size:21px;border-radius:11px}#activeLearner,body.adventure #activeLearner{max-width:144px}.learnerName{max-width:86px}
+ .topActions{gap:6px}
+ main{padding-top:6px}
+ .worldHero{grid-template-columns:1fr;min-height:0;border-radius:25px}
+ .worldArt{min-height:0;height:clamp(138px,42vw,220px);background-position:50% 51%}
+ .worldWelcome{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 10px;padding:13px 15px 15px}
+ #mascot{width:48px;height:48px;font-size:29px;grid-row:1/3;margin:0;border-radius:16px}
+ #homePanel h1{font-size:clamp(26px,6vw,39px)}
+ #worldGreeting{font-size:15px}
+ #themeToggle{grid-column:1/-1;justify-self:start;margin-top:5px;min-height:40px;padding:6px 11px}
+ .journeyRow{grid-template-columns:minmax(0,1fr) 96px;gap:8px;margin-top:10px}
+ .dailyLesson{grid-template-columns:1fr;padding:11px;gap:8px}.dailyHead{gap:7px}
+ .dailySymbol{width:34px;height:34px;font-size:20px;border-radius:11px}.dailyHead h2{font-size:17px}.dailyHead p{font-size:12px}
+ .dailySteps{gap:4px;flex-wrap:nowrap}
+ .dailyStep{flex:1;flex-direction:column;justify-content:center;text-align:center;padding:5px 3px;min-height:49px;font-size:10px;gap:3px;line-height:1.1}
+ .dailyStep .stepIcon{font-size:17px;line-height:1;width:auto}
+ .worldPrimary{min-height:44px;padding:7px 10px;font-size:15px}
+ .rewardCard{padding:6px;gap:5px;font-size:13px;border-radius:20px}.rewardSymbol{font-size:32px}.rewardCard strong{font-size:13px}
+ #phaseSwitch{margin-top:14px}
+ #nav,#gameNav{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #nav button,#gameNav button,body.adventure #nav button,body.adventure #gameNav button{font-size:15px;min-height:68px;gap:8px;padding:9px;border-radius:17px}
+ #nav button span,#gameNav button span{width:36px;height:36px;border-radius:12px;font-size:23px}
+ body.cursive #homePanel h1{font-size:clamp(31px,8vw,48px)}body.cursive #nav button,body.cursive #gameNav button{font-size:20px}body.cursive .dailyHead h2{font-size:21px}body.cursive .dailyHead p{font-size:15px}body.cursive .dailyStep{font-size:13px}
+}
+@media(max-width:380px){#brand{font-size:16px}#brandIcon{display:none}#activeLearner,body.adventure #activeLearner{max-width:128px}.journeyRow{grid-template-columns:minmax(0,1fr) 83px}.worldWelcome{padding:12px}#nav button,#gameNav button,body.adventure #nav button,body.adventure #gameNav button{font-size:14px;gap:5px;padding:7px}#nav button span,#gameNav button span{width:32px;height:32px;font-size:20px}body.learning #brand{display:none}.topActions{margin-left:auto}}
+@media(max-height:500px) and (orientation:landscape){#topbar{padding-top:5px;padding-bottom:5px;min-height:46px}body.learning main{min-height:0;padding-top:4px;justify-content:flex-start;gap:8px}.card{height:58dvh;min-height:140px}#tracePad{height:52dvh}#gamePanel{gap:5px;padding:10px}.gameHero{font-size:42px}.gameChoice.imageChoice{min-height:52px}.gamePrompt{font-size:19px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+/* Long bilingual profile names stay within the top bar. */
+#brand{flex:1}#brandName{overflow:hidden;text-overflow:ellipsis;min-width:0}.topActions{flex-shrink:0}
+#themeToggle{min-height:44px}
+.gameChoices:has(>.imageChoice:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:400px){.gameChoices:has(>.imageChoice:nth-child(3):last-child) .imageChoice{font-size:clamp(36px,11vw,48px);padding:5px}}
+body.cursive .face{font-size:clamp(78px,23vw,168px)}
+body.cursive .back{font-size:clamp(50px,15vw,104px)}
+body.cursive .phonicsWord{font-size:clamp(52px,14vw,120px)}
+body.cursive .controls button,body.cursive #homeBtn,body.cursive #gear{font-family:system-ui,sans-serif;font-size:25px}
+#traceGuide{font-weight:500}
+body.adventure #tracePad svg path{stroke:#bfd8c8}
+@media(max-width:420px){
+ #brand{font-size:15px}body.cursive #brand{font-size:20px}
+ #activeLearner,body.adventure #activeLearner{max-width:125px}.learnerName{max-width:70px}
+ .dailyStep{font-size:12px;min-height:46px}.dailyStep .stepIcon{font-size:19px}
+ body.cursive .dailyStep{font-size:16px}
+}
+@media(max-width:360px){
+ #brandIcon{display:grid}#brandName{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .worldArt{height:132px}.worldWelcome{gap:4px 8px;padding:11px 12px}
+ .dailyLesson{padding:9px;gap:7px}.dailyHead h2{font-size:16px}.dailyStep{font-size:11px}
+ body.cursive .dailyStep{font-size:15px}
+}
+@media(max-width:500px){html[lang=es] #brandName{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media(max-width:360px){.dailyStep{min-height:42px}.dailyStep .stepName{white-space:nowrap;overflow-wrap:normal;font-size:10px}body.cursive .dailyStep .stepName{font-size:13px}}

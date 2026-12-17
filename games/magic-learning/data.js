@@ -93,6 +93,7 @@ function localize(){
  document.querySelectorAll('[data-mode]').forEach(b=>b.lastChild.textContent=homeLabels[es?'es':'en'][b.dataset.mode]);
  $('practiceTab').textContent=tr('practice');$('playTab').textContent=tr('play');
  $('homeBtn').setAttribute('aria-label',tr('home'));$('gear').setAttribute('aria-label',es?'Configuración':'Settings');
+ for(const [id,en,spanish] of [['prev','Previous','Anterior'],['next','Next','Siguiente'],['sound','Hear pronunciation','Escuchar pronunciación'],['tracePrev','Previous letter','Letra anterior'],['traceNext','Next letter','Letra siguiente'],['traceClear','Erase tracing','Borrar trazado'],['traceCanvas','Draw over the letter with your finger','Traza la letra con el dedo']])$(id).setAttribute('aria-label',es?spanish:en);
  const labels={
  language:['Learning language / Idioma','Idioma / Learning language'],theme:['Theme','Tema'],max:['Maximum number','Número máximo'],letterCase:['Alphabet','Alfabeto'],sightLevel:['Sight word level','Nivel de palabras frecuentes'],pictureLevel:['Picture word level','Nivel de palabras con dibujos'],phonicsLevel:['Phonics level','Nivel de sonidos'],gameLevel:['Game difficulty','Dificultad del juego'],writingStyle:['Writing style','Estilo de escritura']};
  for(const [id,names] of Object.entries(labels))$(id).parentElement.firstChild.textContent=names[es?1:0];

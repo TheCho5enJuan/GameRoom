@@ -15,7 +15,7 @@ function cleanConfig(raw={}){
  for(const k of ['audio','auto','adaptive'])c[k]=typeof c[k]==='boolean'?c[k]:defaultCfg[k];return c
 }
 function profileId(){return globalThis.crypto?.randomUUID?.()||'p'+Date.now().toString(36)+Math.random().toString(36).slice(2)}
-function newProfile(name,avatar,config=defaultCfg){return {id:profileId(),name,avatar,config:cleanConfig(config),stats:{en:{},es:{}}}}
+function newProfile(name,avatar,config=defaultCfg){return {id:profileId(),name,avatar,config:cleanConfig(config),stats:{en:{},es:{}},journey:cleanJourney()}}
 let learnerStore,storageWorks=true,progressLanguage='all',gameRoundLevel=0,practiceSeenRound=new Set(),practiceCompleted=false,traceDrawn=false;
 function currentProfile(){return learnerStore.profiles.find(p=>p.id===learnerStore.activeId)||learnerStore.profiles[0]}
 function loadProfiles(legacy){
@@ -35,7 +35,7 @@ function validateProfileBackup(data){
  const profiles=[],ids=new Set();
  for(const p of data.profiles){
   if(!p||typeof p.name!=='string'||!p.name.trim()||p.name.length>32||typeof p.id!=='string'||!p.id||p.id.length>90||ids.has(p.id))throw Error('bad name or identity');
-  ids.add(p.id);const copy={id:p.id,name:p.name.trim(),avatar:profileAvatars.includes(p.avatar)?p.avatar:'⭐',config:cleanConfig(p.config||{}),stats:{en:{},es:{}}};
+  ids.add(p.id);const copy={id:p.id,name:p.name.trim(),avatar:profileAvatars.includes(p.avatar)?p.avatar:'⭐',config:cleanConfig(p.config||{}),stats:{en:{},es:{}},journey:cleanJourney(p.journey)};
   for(const lang of ['en','es'])for(const m of [...practiceModes,...gameModes]){
    const r=p.stats?.[lang]?.[m];if(!r||typeof r!=='object')continue;const s=freshStat();
    for(const k of ['reviewed','attempted','first','solved','rounds'])s[k]=countValue(r[k]);
@@ -60,7 +60,7 @@ function recordFirst(q,correct){
  if(cfg.adaptive){s.recent.push(correct?1:0);s.recent=s.recent.slice(-10)}saveProfiles()
 }
 function recordSolved(q){recordFirst(q,!game.wrong);getStat().solved++;saveProfiles()}
-function recordRound(){if(game.roundRecorded)return;game.roundRecorded=true;getStat().rounds++;saveProfiles()}
+function recordRound(){if(game.roundRecorded)return;game.roundRecorded=true;getStat().rounds++;finishDailyRound();saveProfiles()}
 function adaptiveLevel(){
  const s=getStat();if(!cfg.adaptive)return Number(cfg.gameLevel);
  if(s.level===null)s.level=Number(cfg.gameLevel);
@@ -124,7 +124,7 @@ function renderProfiles(){
  for(const child of learnerStore.profiles){const b=profileButton(child.avatar+' '+child.name,()=>{if(child.id!==p.id)switchProfile(child.id);renderProfiles()},'profileChoice');b.setAttribute('aria-pressed',String(child.id===p.id));$('profileChooser').append(b)}
  const editor=$('profileEditor');editor.replaceChildren();const name=node('input');name.type='text';name.maxLength=32;name.value=p.name;name.placeholder=ptext('name');name.setAttribute('aria-label',ptext('name'));
  const avatars=node('select');avatars.setAttribute('aria-label',ptext('avatar'));for(const a of profileAvatars){const o=node('option',a);o.value=a;avatars.append(o)}avatars.value=p.avatar;
- const save=profileButton(ptext('rename'),()=>{const n=name.value.trim();if(!n){$('profileNotice').textContent=ptext('nameRequired');return}p.name=n.slice(0,32);p.avatar=avatars.value;saveProfiles();renderProfileChip();renderProfiles();$('profileNotice').textContent=ptext('saved')});
+ const save=profileButton(ptext('rename'),()=>{const n=name.value.trim();if(!n){$('profileNotice').textContent=ptext('nameRequired');return}p.name=n.slice(0,32);p.avatar=avatars.value;saveProfiles();renderProfileChip();updateWorldProfile();renderProfiles();$('profileNotice').textContent=ptext('saved')});
  editor.append(name,avatars,save);
  const tools=$('profileTools');tools.replaceChildren(profileButton('+ '+ptext('add'),()=>{$('newProfileForm').hidden=!$('newProfileForm').hidden},'pAction'),profileButton(ptext('remove'),()=>{if(learnerStore.profiles.length<=1){$('profileNotice').textContent=ptext('oneRequired');return}if(!confirm(ptext('removeConfirm')))return;learnerStore.profiles=learnerStore.profiles.filter(x=>x.id!==p.id);switchProfile(learnerStore.profiles[0].id);renderProfiles()},'pAction dangerAction'));
  $('newProfileName').placeholder=ptext('name');$('newProfileName').setAttribute('aria-label',ptext('name'));$('newProfileCreate').textContent=ptext('create');
