@@ -1,6 +1,10 @@
 # GameRoom
 
-A static, mobile-friendly GitHub Pages arcade with **16 playable game entries**. Each game is independently maintained in `games/<slug>/`.
+A static, mobile-friendly GitHub Pages arcade with **18 playable game entries**. Each game is independently maintained in `games/<slug>/`.
+
+## Wispfall: The Cursed Academy
+
+[Play Wispfall](./games/wispfall/) is a solo fantasy puzzle RPG. Use touch, a mouse or optional camera hand tracking. Camera frames are processed on the device. Saves stay in the current browser. The game includes the MediaPipe Tasks Vision 0.10.14 runtime and hand landmark model.
 
 ## Remote multiplayer
 

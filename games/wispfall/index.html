@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#081526"><title>Wispfall · The Cursed Academy</title>
+<link rel="stylesheet" href="grove.css">
+</head><body>
+<main>
+<div id="back"></div><div id="stage"><img id="art" alt=""><div id="targets"></div></div>
+<div id="shade"></div><div id="dust"></div>
+<header><button id="profile" aria-label="Apprentice skills"><b id="level"></b><span id="stats"></span></button>
+<div id="place"><small>Wispfall &nbsp; ✧ &nbsp; The Cursed Academy</small><h1></h1></div>
+<nav id="actions"></nav></header>
+<div id="quest"><span id="objective"></span><button id="hint" aria-label="Hint">?</button></div>
+<div id="fight"></div>
+<div id="path" hidden><b></b><i></i></div>
+<div id="message" role="status"></div>
+<footer><div id="left"></div><div id="spells"></div><div id="right"></div></footer>
+<div id="notice"></div>
+<div id="overlay" hidden><article role="dialog" aria-labelledby="heading" aria-modal="true"><button id="close" aria-label="Close">×</button><small id="kicker"></small><h2 id="heading"></h2><div id="body"></div><div id="choices"></div></article></div>
+<canvas id="aura" aria-hidden="true"></canvas>
+</main>
+<template id="reward"><svg class="reward" viewBox="0 0 160 134">
+<defs>
+<linearGradient id="brass" x2="0" y2="1"><stop stop-color="#fff4ab"/><stop offset=".3" stop-color="#e19a2b"/><stop offset=".56" stop-color="#91501b"/><stop offset=".8" stop-color="#ffcd60"/><stop offset="1" stop-color="#97511b"/></linearGradient>
+<linearGradient id="wood" x2="0" y2="1"><stop stop-color="#cd6735"/><stop offset=".45" stop-color="#87321a"/><stop offset="1" stop-color="#3d1718"/></linearGradient>
+</defs>
+<ellipse cx="80" cy="119" rx="77" ry="12" fill="#010719b0"/>
+<path d="M16 70L27 51H133L144 70V114L135 121H25L16 114Z" fill="url(#wood)" stroke="#24131a" stroke-width="4"/>
+<path d="M17 71L28 50H132L143 71Z" fill="#311822" stroke="#faca69" stroke-width="4"/>
+
+<path d="M16 71H144V115H16Z" fill="url(#wood)"/><path d="M16 87H144M16 102H144" stroke="#481916" stroke-width="3"/>
+<path d="M16 70H144V78H16ZM16 110H144V119H16ZM29 71H43V119H29ZM117 71H131V119H117Z" fill="url(#brass)" stroke="#743815"/>
+<g id="lid"><path d="M13 72V54Q15 30 34 30H126Q146 30 147 54V72Z" fill="url(#wood)" stroke="#432523" stroke-width="4"/>
+<path d="M18 47H142M16 58H144" stroke="#682313" stroke-width="3"/>
+<path d="M12 66H148V76H12ZM25 66V50Q26 29 36 29H50Q40 33 40 51V66ZM120 66V51Q120 32 110 29H124Q135 31 135 51V66Z" fill="url(#brass)" stroke="#633413"/>
+<path d="M80 53L100 73L80 95L60 73Z" fill="url(#brass)" stroke="#ffe08a" stroke-width="2"/><path d="M80 62L90 73L80 85L70 73Z" fill="#074c58" stroke="#341b13"/><path d="M80 65L86 73L80 81L74 73Z" fill="#6cfff7"/></g>
+<g id="prize" fill="#ffdb52" stroke="#fff3a5" stroke-width="2"><circle cx="51" cy="65" r="10"/><circle cx="111" cy="62" r="12"/><circle cx="97" cy="63" r="11"/><path fill="#5bffee" d="M80 15L99 40L80 66L61 40Z"/><path fill="#fff" d="M80 15L74 40H61Z"/></g></svg></template><script src="game.js"></script><script src="motion.js"></script>
+</body></html>

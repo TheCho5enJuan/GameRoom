@@ -3,10 +3,11 @@ import { readFile, readdir, stat } from 'node:fs/promises';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import vm from 'node:vm';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const games=['lonecraft','perfect-split','time-blind','wallbound','tic-tac-toe','space-sabotage','deal-or-no-deal','rogue-quest','tide-and-tranquility','blockforge','streetblend','lattice','wallbound-remote','magic-learning'];
+const games=['wispfall','lonecraft','perfect-split','time-blind','wallbound','tic-tac-toe','space-sabotage','deal-or-no-deal','rogue-quest','tide-and-tranquility','blockforge','streetblend','lattice','wallbound-remote','magic-learning'];
 const launcher=await readFile(join(root,'index.html'),'utf8');
 for(const game of games){
   assert.match(launcher,new RegExp(`href="\\./games/${game}/"`));
@@ -25,9 +26,18 @@ async function walk(dir){
   }
   return out;
 }
+// The generated MediaPipe loaders ship as single files. Pin their exact bytes.
+const loaders = new Map([
+  ['vision_wasm_internal.js','9440cf0cc0cea21800e31581ec32aeedcc5fbf9df4509796bbc7d3f99e52ab9c'],
+  ['vision_wasm_nosimd_internal.js','abe9b6fbeaf86fcb53a5edce3926c82ccb0619e18fed4d9d9ce561ee7f55e054']
+].map(([name,hash])=>[join(root,'games','wispfall','wasm',name),hash]));
+for (const [path,hash] of loaders) {
+  assert.equal(createHash('sha256').update(await readFile(path)).digest('hex'),hash,path);
+}
 const files=await walk(root);
 for(const file of files.filter(f=>f.endsWith('.js'))){
   execFileSync(process.execPath,['--check',file],{stdio:'pipe'});
+  if(loaders.has(file)) continue;
   assert.ok((await stat(file)).size<65000,`${file} is too large to remain a maintainable module`);
 }
 for(const file of files.filter(f=>f.endsWith('.jsx'))){
